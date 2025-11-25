@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -61,6 +62,9 @@ func ConvertDocx(r io.Reader) (string, map[string]string, error) {
 
 	meta := make(map[string]string)
 	var textHeader, textBody, textFooter string
+	var textBodySb64 strings.Builder
+	var textFooterSb64 strings.Builder
+	var textHeaderSb64 strings.Builder
 	for _, override := range contentTypeDefinition.Overrides {
 		f := zipFiles[override.PartName]
 
@@ -92,22 +96,25 @@ func ConvertDocx(r io.Reader) (string, map[string]string, error) {
 			if err != nil {
 				return "", nil, err
 			}
-			textBody += body + "\n"
+			textBodySb64.WriteString(body + "\n")
 		case override.ContentType == "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml":
 			footer, err := parseDocxText(f)
 			if err != nil {
 				return "", nil, err
 			}
-			textFooter += footer + "\n"
+			textFooterSb64.WriteString(footer + "\n")
 		case override.ContentType == "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml":
 			header, err := parseDocxText(f)
 			if err != nil {
 				return "", nil, err
 			}
-			textHeader += header + "\n"
+			textHeaderSb64.WriteString(header + "\n")
 		}
 
 	}
+	textBody += textBodySb64.String()
+	textFooter += textFooterSb64.String()
+	textHeader += textHeaderSb64.String()
 	return textHeader + "\n" + textBody + "\n" + textFooter, meta, nil
 }
 

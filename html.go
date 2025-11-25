@@ -72,10 +72,12 @@ func cleanHTML(r io.Reader, all bool) string {
 	junkSection := false
 
 	d := html.NewTokenizer(r)
+	var outputSb strings.Builder
 	for {
 		// token type
 		tokenType := d.Next()
 		if tokenType == html.ErrorToken {
+			output += outputSb.String()
 			return output
 		}
 		token := d.Token()
@@ -90,17 +92,17 @@ func cleanHTML(r io.Reader, all bool) string {
 			}
 
 			if !junkSection && mainSection {
-				output += "<" + token.Data + ">"
+				outputSb.WriteString("<" + token.Data + ">")
 			}
 
 		case html.TextToken: // text between start and end tag
 			if !junkSection && mainSection {
-				output += token.Data
+				outputSb.WriteString(token.Data)
 			}
 
 		case html.EndTagToken: // </tag>
 			if !junkSection && mainSection {
-				output += "</" + token.Data + ">"
+				outputSb.WriteString("</" + token.Data + ">")
 			}
 			if !acceptedHTMLTag(token.Data) {
 				junkSection = false
@@ -108,10 +110,11 @@ func cleanHTML(r io.Reader, all bool) string {
 
 		case html.SelfClosingTagToken: // <tag/>
 			if !junkSection && mainSection {
-				output += "<" + token.Data + " />" // TODO: Can probably keep attributes from the meta tags
+				outputSb.WriteString("<" + token.Data + " />") // TODO: Can probably keep attributes from the meta tags
 			}
 		}
 	}
+	output += outputSb.String()
 }
 
 // HTMLReadabilityOptions is a type which defines parameters that are passed to the justext package.
@@ -150,14 +153,15 @@ func HTMLReadability(r io.Reader) ([]byte, error) {
 
 	useClasses := strings.SplitN(HTMLReadabilityOptionsValues.ReadabilityUseClasses, ",", 10)
 
-	output := ""
+	var outputSb strings.Builder
 	for _, paragraph := range paragraphSet {
 		for _, class := range useClasses {
 			if paragraph.CfClass == class {
-				output += paragraph.Text + "\n"
+				outputSb.WriteString(paragraph.Text + "\n")
 			}
 		}
 	}
+	output := outputSb.String()
 
 	return []byte(output), nil
 }

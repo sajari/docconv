@@ -48,7 +48,7 @@ func ConvertPptx(r io.Reader) (string, map[string]string, error) {
 	}
 
 	meta := make(map[string]string)
-	var textBody string
+	var textBodySb strings.Builder
 	for _, override := range contentTypeDefinition.Overrides {
 		f := zipFiles[override.PartName]
 
@@ -59,8 +59,9 @@ func ConvertPptx(r io.Reader) (string, map[string]string, error) {
 			if err != nil {
 				return "", nil, fmt.Errorf("could not parse pptx: %v", err)
 			}
-			textBody += body + "\n"
+			textBodySb.WriteString(body + "\n")
 		}
 	}
+	textBody := textBodySb.String()
 	return strings.TrimSuffix(textBody, "\n"), meta, nil
 }

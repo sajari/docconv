@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"strings"
 )
 
 // ConvertXML converts an XML file to text.
@@ -40,11 +41,13 @@ func XMLToText(r io.Reader, breaks []string, skip []string, strict bool) (string
 		case xml.CharData:
 			result += string(v)
 		case xml.StartElement:
+			var resultSb strings.Builder
 			for _, breakElement := range breaks {
 				if v.Name.Local == breakElement {
-					result += "\n"
+					resultSb.WriteString("\n")
 				}
 			}
+			result += resultSb.String()
 			for _, skipElement := range skip {
 				if v.Name.Local == skipElement {
 					depth := 1

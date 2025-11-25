@@ -24,14 +24,16 @@ func ConvertRTF(r io.Reader) (string, map[string]string, error) {
 
 	// Step through content looking for meta data and stripping out comments
 	meta := make(map[string]string)
+	var outputSb strings.Builder
 	for _, line := range strings.Split(string(tmpOutput), "\n") {
 		if parts := strings.SplitN(line, ":", 2); len(parts) > 1 {
 			meta[strings.TrimSpace(parts[0])] = strings.TrimSpace(parts[1])
 		}
 		if !strings.HasPrefix(line, "### ") {
-			output += line + "\n"
+			outputSb.WriteString(line + "\n")
 		}
 	}
+	output += outputSb.String()
 
 	// Identify meta data
 	if tmp, ok := meta["AUTHOR"]; ok {
